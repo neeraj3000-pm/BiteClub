@@ -191,7 +191,8 @@ export function HomeScreen() {
           {/* Cravings */}
           <section className="mt-6">
             <SectionTitle>What&apos;s the craving?</SectionTitle>
-            <div className="no-scrollbar flex gap-3 overflow-x-auto px-5 pb-1">
+            {/* py-1.5 leaves room for the ring around each photo: scroll rows clip anything outside them. */}
+            <div className="no-scrollbar flex gap-3 overflow-x-auto px-5 py-1.5">
               {CATEGORIES.map((c) => (
                 <button key={c.id} onClick={() => setQ(c.label)} className="press flex w-[72px] shrink-0 flex-col items-center gap-1.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
