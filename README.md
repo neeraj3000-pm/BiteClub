@@ -6,7 +6,7 @@ Prototype for the RockED Product Manager assignment, by Neeraj P.
 
 **Live:** https://bite-club-ten.vercel.app
 
-**Write-up (2 pages):** https://bite-club-ten.vercel.app/BiteClub-Writeup.pdf · **Explainer deck:** https://bite-club-ten.vercel.app/BiteClub-Explainer.pdf
+**Validation & MVP Plan (2 pages):** https://bite-club-ten.vercel.app/BiteClub-Validation-and-MVP-Plan.pdf · **Explainer deck:** https://bite-club-ten.vercel.app/BiteClub-Explainer.pdf
 
 ## What you can do
 - **Find** stalls near you: a vibe-first home (open now, trending, Top 10 lists, food walks) or the map
