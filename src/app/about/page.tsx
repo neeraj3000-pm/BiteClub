@@ -61,7 +61,7 @@ export default function About() {
         <h2 className="display text-[28px]">Why this exists</h2>
         <p className="mt-2 text-[15.5px] leading-relaxed">
           I&apos;ve ridden my scooter to my favourite momo stand more than once, only to find it shut. Street food is some of the best food in this city, and almost none of it is
-          rated, listed, or even on a map. The carts move, the timings change, and the only reviews are a friend saying “trust me, maga”.
+          rated, listed, or even on a map. The carts move, the timings change, and the only reviews are a friend saying “trust me da”.
         </p>
         <p className="mt-2 text-[15.5px] leading-relaxed">Bite Club is built for the person standing on the street deciding where to eat, and for the regular who wants their favourite cart to get its due.</p>
       </section>

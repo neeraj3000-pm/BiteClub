@@ -4,7 +4,7 @@
 
 Prototype for the RockED Product Manager assignment, by Neeraj P.
 
-**Live:** _link coming after the first Vercel deploy_
+**Live:** https://bite-club-ten.vercel.app
 
 ## What you can do
 - **Find** stalls near you: a vibe-first home (open now, trending, Top 10 lists, food walks) or the map
