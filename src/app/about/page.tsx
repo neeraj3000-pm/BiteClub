@@ -18,25 +18,35 @@ const TRY = [
   { href: "/stall?id=thindi-raja", t: "Rate a stall, add your own photo", s: "Stars → dish → hygiene → photo" },
   { href: "/add", t: "Add a stall that isn't on the map", s: "Pin → “is it one of these?” → details" },
   { href: "/stall?id=manju-masalapuri&src=qr", t: "Scan a stall's QR sticker", s: "Opens straight into rating, no install" },
-  { href: "/walk?id=jayanagar-evening-crawl", t: "Follow a Legend's food walk", s: "5 stops, ₹250, real walking directions" },
+  { href: "/walk?id=jayanagar-evening-crawl", t: "Follow a Legend's food walk", s: "5 stops, with real walking directions" },
   { href: "/walk/new", t: "Make your own food walk", s: "Locked until Street Cred (reviewer unlock inside)" },
+];
+
+const STACK = ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "Leaflet + OpenStreetMap", "PWA (service worker)", "Vercel"];
+
+// The data folder, and what happens to each file when we move to a real database.
+const DATA_FILES = [
+  { f: "seed.ts", d: "The made-up stalls, people and ratings.", later: "Replaced by real rows in the database." },
+  { f: "store.ts", d: "The only file that reads or saves data. Today it uses this phone's storage.", later: "Swapped for Supabase calls. Screens don't change." },
+  { f: "derive.ts", d: "Scores, “open now”, hygiene verdicts, rankings, walk maths.", later: "Stays as is; heavy parts can move into the database." },
+  { f: "schema.sql", d: "The Postgres tables, already designed: people, stalls, dishes, ratings, check-ins, visits, walks.", later: "Run once to create the database." },
 ];
 
 const PHASES = [
   {
-    t: "Now · MVP pilot",
+    t: "Pilot · 6 weeks in Jayanagar",
     c: "bg-lime",
-    items: ["Add a stall + duplicate check", "Ratings: stars, dish, hygiene, photo", "Post-visit “How was it?” nudge", "Spotted open + rush", "Street Cred, lists, food walks", "QR sticker entry", "One area: Jayanagar"],
+    items: ["40 stalls seeded by us", "Add a stall + duplicate check", "Ratings: stars, dish, hygiene, photo", "“Spotted open” check-ins", "Post-visit “How was it?” nudge", "Phone-OTP login, shared database", "Simple admin to merge / remove"],
   },
   {
     t: "Phase 2 · Trust & vendors",
     c: "bg-sky",
-    items: ["Phone-OTP login, shared database", "Real geofenced visits + push", "Vendors claim their page: hours, “I'm open”", "UPI pay link → verified visits", "Fake-review detection", "3 more neighbourhoods"],
+    items: ["Street Cred weighting live", "Food walks + curated lists", "QR stickers at carts", "Vendors claim their page: hours, “I'm open”", "Geofenced visits + push", "Fake-review detection", "3 more neighbourhoods"],
   },
   {
     t: "Phase 3 · Business",
     c: "bg-pink",
-    items: ["Street Cred perks with vendors", "Sponsored food walks & events", "Vendor insights (peak hours)", "City-wide, then Pune/Chennai"],
+    items: ["Brand-funded “Clean Cart” kits + sampling", "Vendor credit referrals (with consent)", "Ticketed food walks", "City-wide, then Pune/Chennai"],
   },
 ];
 
@@ -133,7 +143,10 @@ export default function About() {
 
       <section className="px-5 pt-7">
         <h2 className="display text-[28px]">The MVP, on purpose</h2>
-        <p className="mt-1 text-[14px] text-muted">Dense in one neighbourhood beats thin across a city. Payments, logins and vendor tools wait until the core loop works.</p>
+        <p className="mt-1 text-[14px] text-muted">
+          This prototype shows where the product goes. The pilot is a deliberate subset: just enough to prove find → go → eat → get nudged → rate in one
+          neighbourhood. Rankings are never for sale.
+        </p>
         <div className="mt-3 space-y-2.5">
           {PHASES.map((p) => (
             <div key={p.t} className={`rounded-[22px] p-4 ${p.c}`}>
@@ -145,6 +158,45 @@ export default function About() {
               </ul>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="px-5 pt-7">
+        <h2 className="display text-[28px]">How it&apos;s built</h2>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {STACK.map((t) => (
+            <span key={t} className="rounded-full bg-paper px-3 py-1 text-[13px] font-semibold ring-1 ring-line">
+              {t}
+            </span>
+          ))}
+        </div>
+        <div className="mt-4 rounded-[24px] bg-ink p-4 text-cream">
+          <p className="display text-[22px] text-lime">Ready for a real database</p>
+          <p className="mt-1 text-[13.5px] leading-relaxed text-cream/80">
+            Today everything is saved on your phone, so the prototype needs no server. The code is split so that moving to <b className="text-cream">Supabase</b>{" "}
+            (a hosted Postgres database) changes one file, not the app:
+          </p>
+          <div className="mt-3 space-y-2">
+            {DATA_FILES.map((x) => (
+              <div key={x.f} className="rounded-2xl bg-cream/10 p-3">
+                <p className="font-mono text-[13px] font-bold text-lime">{x.f}</p>
+                <p className="mt-0.5 text-[13px] leading-snug">{x.d}</p>
+                <p className="mt-0.5 text-[12.5px] leading-snug text-cream/65">Later: {x.later}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-[13px] leading-relaxed text-cream/80">
+            The switch: create the database from <span className="font-mono">schema.sql</span>, load the stalls, swap <span className="font-mono">store.ts</span>, add phone-OTP
+            login. The schema already enforces one rating per person per stall and finds “stalls near me” fast (PostGIS).
+          </p>
+          <a
+            href="https://github.com/neeraj3000-pm/biteclub"
+            target="_blank"
+            rel="noreferrer"
+            className="press mt-3 inline-block rounded-full bg-lime px-4 py-2 text-[13.5px] font-bold text-leaf"
+          >
+            See the code on GitHub ↗
+          </a>
         </div>
       </section>
 
