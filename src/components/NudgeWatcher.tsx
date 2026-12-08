@@ -9,6 +9,7 @@ import { dismissVisit, logVisit, markNotified, useDB } from "@/lib/store";
 import { useHere } from "@/lib/here";
 import { distanceM } from "@/lib/derive";
 import { toast } from "./Toast";
+import { thumb } from "@/lib/photo";
 
 const NEARBY_M = 60;
 
@@ -43,8 +44,9 @@ export function NudgeWatcher() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [here.lat, here.lng, here.gps]);
 
-  // Fire nudges that are due.
+  // Fire nudges that are due. Nothing pending means no timer at all.
   useEffect(() => {
+    if (!db.visits.some((v) => !v.closed && !v.notified)) return;
     const tick = async () => {
       const due = db.visits.find((v) => !v.closed && !v.notified && v.notifyAt <= Date.now());
       if (!due) return;
@@ -77,7 +79,7 @@ export function NudgeWatcher() {
     <div className="sheet-in fixed inset-x-0 top-0 z-[90] mx-auto max-w-[430px] p-3 pt-[max(12px,env(safe-area-inset-top))] lg:absolute">
       <div className="flex gap-3 rounded-[22px] bg-ink p-3 text-cream shadow-2xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={vendor.photo} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover" />
+        <img src={thumb(vendor.photo)} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover" />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-lime">
             <Bell size={12} /> Bite Club · {visit.source === "demo" ? "just now" : `${mins} min after your visit`}

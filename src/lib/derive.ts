@@ -1,7 +1,7 @@
 // Turns raw ratings and check-ins into what the screens show.
-import { AREAS, isWithin } from "./seed";
+import { isWithin } from "./seed";
 import type { DB } from "./store";
-import type { Category, Hygiene, Rush, Vendor } from "./types";
+import type { Category, Hygiene, Rating, Rush, Sighting, Vendor } from "./types";
 
 export const CATEGORIES: { id: Category; label: string; kn: string; photo: string }[] = [
   { id: "chaat", label: "Chaat", kn: "ಚಾಟ್", photo: "/photos/masalapuri.webp" },
@@ -33,8 +33,46 @@ export interface Stats {
   dishes: { id: string; name: string; price: number; avg: number; count: number }[];
 }
 
+// Speed: the data only changes when someone rates or checks in, so we group ratings and
+// check-ins by stall once per change and remember each stall's stats until the next one.
+interface Index {
+  ratings: Map<string, Rating[]>;
+  sightings: Map<string, Sighting[]>;
+  stats: Map<string, Stats>;
+}
+const indexes = new WeakMap<DB, Index>();
+
+function indexFor(db: DB): Index {
+  let ix = indexes.get(db);
+  if (!ix) {
+    const group = <T extends { vendorId: string }>(xs: T[]) => {
+      const m = new Map<string, T[]>();
+      for (const x of xs) {
+        const list = m.get(x.vendorId);
+        if (list) list.push(x);
+        else m.set(x.vendorId, [x]);
+      }
+      return m;
+    };
+    ix = { ratings: group(db.ratings), sightings: group(db.sightings), stats: new Map() };
+    indexes.set(db, ix);
+  }
+  return ix;
+}
+
+/** All ratings for one stall (cached). */
+export const ratingsFor = (db: DB, vendorId: string) => indexFor(db).ratings.get(vendorId) ?? [];
+
 export function vendorStats(db: DB, v: Vendor): Stats {
-  const rs = db.ratings.filter((r) => r.vendorId === v.id);
+  const ix = indexFor(db);
+  const cached = ix.stats.get(v.id);
+  if (cached) return cached;
+  const s = computeStats(db, v, ix.ratings.get(v.id) ?? [], ix.sightings.get(v.id) ?? []);
+  ix.stats.set(v.id, s);
+  return s;
+}
+
+function computeStats(db: DB, v: Vendor, rs: Rating[], vendorSightings: Sighting[]): Stats {
   let w = 0, sum = 0, credCount = 0;
   const hy = { clean: 0, okay: 0, skip: 0 };
   for (const r of rs) {
@@ -53,7 +91,7 @@ export function vendorStats(db: DB, v: Vendor): Stats {
   const label =
     tone === "none" ? "No hygiene ratings yet" : tone === "clean" ? `Looks clean · ${Math.round(cleanPct * 100)}%` : tone === "okay" ? "Mixed reviews on hygiene" : `${Math.round(skipPct * 100)}% said skip`;
 
-  const sights = db.sightings.filter((s) => s.vendorId === v.id).sort((a, b) => b.createdAt - a.createdAt);
+  const sights = [...vendorSightings].sort((a, b) => b.createdAt - a.createdAt);
   const last = sights[0];
   const d = new Date(db.now);
   const hour = d.getHours() + d.getMinutes() / 60;
@@ -124,8 +162,16 @@ export interface Ranked {
   dist: number;
 }
 
+const rankedCache = new WeakMap<DB, { key: string; out: Ranked[] }>();
+
+/** Every stall with its stats and distance from you (cached per data change and location). */
 export function ranked(db: DB, here: { lat: number; lng: number }): Ranked[] {
-  return db.vendors.map((v) => ({ v, s: vendorStats(db, v), dist: distanceM(here, v) }));
+  const key = `${here.lat},${here.lng}`;
+  const hit = rankedCache.get(db);
+  if (hit && hit.key === key) return hit.out;
+  const out = db.vendors.map((v) => ({ v, s: vendorStats(db, v), dist: distanceM(here, v) }));
+  rankedCache.set(db, { key, out });
+  return out;
 }
 
 /** "#1 Pani Puri in Jayanagar": best-rated dish of each name per area (min 4 ratings). */
@@ -143,8 +189,6 @@ export function dishChampions(all: Ranked[]) {
   for (const [key, val] of best) byDish.set(val.dishId, `#1 ${key.split("|")[1].replace(/\b\w/g, (c) => c.toUpperCase())} in ${key.split("|")[0]}`);
   return byDish;
 }
-
-export const areaCenter = (a: keyof typeof AREAS) => AREAS[a];
 
 export interface TopList {
   slug: string;

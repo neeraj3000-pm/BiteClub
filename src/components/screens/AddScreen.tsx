@@ -6,12 +6,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Camera, LocateFixed } from "lucide-react";
 import { addVendor, useDB } from "@/lib/store";
-import { locateMe, useHere } from "@/lib/here";
+import { OutsidePilot, locateMe, useHere } from "@/lib/here";
 import { AREAS } from "@/lib/seed";
 import { CATEGORIES, distanceM } from "@/lib/derive";
 import type { Category, HoursSlot, HygieneCue, Seating } from "@/lib/types";
 import { toast } from "../Toast";
-import { shrinkPhoto } from "@/lib/photo";
+import { shrinkPhoto, thumb } from "@/lib/photo";
 
 const LeafletMap = dynamic(() => import("../LeafletMap"), { ssr: false, loading: () => <div className="h-full w-full animate-pulse bg-line/50" /> });
 
@@ -58,8 +58,8 @@ export function AddScreen() {
       const h = await locateMe();
       setView({ lat: h.lat, lng: h.lng });
       setPin({ lat: h.lat, lng: h.lng });
-    } catch {
-      toast("Couldn't get your location. Drag the map to the stall instead.");
+    } catch (e) {
+      toast(e instanceof OutsidePilot ? "You're outside the pilot area. Drag the map to a stall in Jayanagar instead." : "Couldn't get your location. Drag the map to the stall instead.");
     }
   }
 
@@ -68,7 +68,12 @@ export function AddScreen() {
   }
 
   async function onPhoto(f?: File) {
-    if (f) setPhoto(await shrinkPhoto(f));
+    if (!f) return;
+    try {
+      setPhoto(await shrinkPhoto(f));
+    } catch {
+      toast("Couldn't read that photo. Try another one.");
+    }
   }
 
   function submit() {
@@ -91,7 +96,7 @@ export function AddScreen() {
       cues,
     });
     navigator.vibrate?.(60);
-    toast("It's on the map! Bengaluru owes you one. (+25 Street Cred)");
+    toast("It's on the map! Bengaluru owes you one. (+30 Street Cred)");
     router.replace(`/stall?id=${id}&rate=1`);
   }
 
@@ -145,7 +150,7 @@ export function AddScreen() {
           {dupes.map(({ v, d }) => (
             <Link key={v.id} href={`/stall?id=${v.id}&rate=1`} className="press flex items-center gap-3 rounded-[22px] bg-paper p-2.5 ring-2 ring-line">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={v.photo} alt="" className="h-16 w-16 rounded-2xl object-cover" />
+              <img src={thumb(v.photo)} alt="" className="h-16 w-16 rounded-2xl object-cover" />
               <div className="flex-1">
                 <p className="font-bold">{v.name}</p>
                 <p className="text-[13px] text-muted">

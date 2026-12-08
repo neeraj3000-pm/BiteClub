@@ -2,6 +2,8 @@
 // Loaded only in the browser (Leaflet touches `window` on import).
 import { useEffect } from "react";
 import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { thumb } from "@/lib/photo";
 import { MapContainer, Marker, Polyline, TileLayer, useMap, useMapEvents } from "react-leaflet";
 
 export interface Pin {
@@ -15,14 +17,26 @@ export interface Pin {
 
 const RING = { spotted: "#22c55e", usual: "#ffb400", closed: "#b9ab9a" };
 
+// Speed: build each pin icon once and reuse it, instead of on every re-render.
+const icons = new Map<string, L.DivIcon>();
 function pinIcon(p: Pin, selected: boolean) {
+  const key = `${p.photo}|${p.tone}|${p.label ?? ""}|${selected}`;
+  let icon = icons.get(key);
+  if (!icon) {
+    icon = makeIcon(p, selected);
+    icons.set(key, icon);
+  }
+  return icon;
+}
+
+function makeIcon(p: Pin, selected: boolean) {
   const size = selected ? 58 : 44;
   return L.divIcon({
     className: "bc-pin",
     iconSize: [size, size + 10],
     iconAnchor: [size / 2, size + 8],
     html: `<div style="display:flex;flex-direction:column;align-items:center;${p.tone === "closed" ? "filter:grayscale(.7);opacity:.85" : ""}">
-      <div style="position:relative;width:${size}px;height:${size}px;border-radius:999px;border:4px solid ${RING[p.tone]};background:#fff url(${p.photo}) center/cover;box-shadow:0 4px 12px rgba(0,0,0,.3)">${
+      <div style="position:relative;width:${size}px;height:${size}px;border-radius:999px;border:4px solid ${RING[p.tone]};background:#fff url(${thumb(p.photo)}) center/cover;box-shadow:0 4px 12px rgba(0,0,0,.3)">${
         p.label ? `<span style="position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:999px;background:#1b1410;color:#d7f25a;font:700 14px/26px sans-serif;text-align:center;border:2px solid #fff">${p.label}</span>` : ""
       }</div>
       <div style="width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid ${RING[p.tone]};margin-top:-2px"></div>

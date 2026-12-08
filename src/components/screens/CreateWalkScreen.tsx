@@ -8,6 +8,7 @@ import { TIERS, points, saveWalk, unlockDemoCred, useDB } from "@/lib/store";
 import { useHere } from "@/lib/here";
 import { ranked, walkStats } from "@/lib/derive";
 import { toast } from "../Toast";
+import { thumb } from "@/lib/photo";
 
 const COLORS = ["var(--chilli)", "var(--leaf)", "var(--lime)", "var(--sky)", "var(--turmeric)", "var(--pink)"];
 
@@ -20,7 +21,7 @@ export function CreateWalkScreen() {
   const [blurb, setBlurb] = useState("");
   const [stops, setStops] = useState<string[]>([]);
   const [color, setColor] = useState(COLORS[0]);
-  const all = useMemo(() => ranked(db, here).sort((a, b) => a.dist - b.dist), [db, here]);
+  const all = useMemo(() => [...ranked(db, here)].sort((a, b) => a.dist - b.dist), [db, here]);
   const st = walkStats(db, stops);
   const cred = db.me.tier === "streetcred" || db.me.tier === "legend";
   const need = TIERS.find((t) => t.id === "streetcred")!.min;
@@ -87,7 +88,7 @@ export function CreateWalkScreen() {
               className={`press flex w-full items-center gap-3 rounded-2xl p-2 text-left ring-2 ${idx >= 0 ? "bg-ink text-cream ring-ink" : "bg-paper ring-line"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={v.photo} alt="" className="h-12 w-12 rounded-xl object-cover" />
+              <img src={thumb(v.photo)} alt="" loading="lazy" className="h-12 w-12 rounded-xl object-cover" />
               <span className="flex-1">
                 <span className="block text-[14.5px] font-bold leading-tight">{v.name}</span>
                 <span className={`block text-[12px] ${idx >= 0 ? "text-cream/70" : "text-muted"}`}>{v.dishes[0].name}</span>

@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, Star, X } from "lucide-react";
 import { shrinkPhoto } from "@/lib/photo";
-import { saveRating, spotOpen } from "@/lib/store";
+import { RATING_POINTS, saveRating, spotOpen } from "@/lib/store";
+import { toast } from "./Toast";
 import type { Hygiene, Rush, Vendor } from "@/lib/types";
 
 const LABELS = ["", "Never again", "Swalpa adjust maadi", "Paravagilla, okay-okay", "Super, maga", "SAKKATH!"];
@@ -22,7 +23,20 @@ const RUSH: { id: Rush; label: string }[] = [
  * The whole rating fits on one screen. Only the stars are required.
  * We quietly record how long it took: a product metric for friction, not a game.
  */
-export function RateSheet({ vendor, onClose, existing, context }: { vendor: Vendor; onClose: () => void; existing?: number; context?: string }) {
+export function RateSheet({
+  vendor,
+  onClose,
+  existing,
+  context,
+  atStall = false,
+}: {
+  vendor: Vendor;
+  onClose: () => void;
+  existing?: number;
+  context?: string;
+  /** True when we know you're standing at the stall (you scanned its QR sticker). */
+  atStall?: boolean;
+}) {
   const started = useRef(0);
   const [stars, setStars] = useState(0);
   const [dish, setDish] = useState<string>();
@@ -30,7 +44,7 @@ export function RateSheet({ vendor, onClose, existing, context }: { vendor: Vend
   const [rush, setRush] = useState<Rush>();
   const [tags, setTags] = useState<string[]>([]);
   const [photo, setPhoto] = useState<string>();
-  const [done, setDone] = useState<{ stars: number; photo: boolean } | null>(null);
+  const [done, setDone] = useState<{ stars: number; photo: boolean; earned: number } | null>(null);
 
   useEffect(() => {
     started.current = Date.now();
@@ -41,11 +55,22 @@ export function RateSheet({ vendor, onClose, existing, context }: { vendor: Vend
 
   function submit() {
     const secs = Math.max(1, (Date.now() - started.current) / 1000);
-    saveRating({ vendorId: vendor.id, stars, dishId: dish, hygiene, tags, photo, secondsToRate: Math.round(secs) });
-    // Rating at the stall also counts as "spotted open".
-    spotOpen(vendor.id, rush);
+    const r = { vendorId: vendor.id, stars, dishId: dish, hygiene, tags, photo, secondsToRate: Math.round(secs) };
+    saveRating(r);
+    // Only count it as "spotted open" when you're clearly there now: you answered the rush
+    // question or scanned the stall's sticker. A rating from home after the nudge isn't.
+    if (rush || atStall) spotOpen(vendor.id, rush);
     navigator.vibrate?.(40);
-    setDone({ stars, photo: !!photo });
+    setDone({ stars, photo: !!photo, earned: existing ? 0 : RATING_POINTS(r) + (rush || atStall ? 5 : 0) });
+  }
+
+  async function onPhoto(f?: File) {
+    if (!f) return;
+    try {
+      setPhoto(await shrinkPhoto(f));
+    } catch {
+      toast("Couldn't read that photo. Try another one.");
+    }
   }
 
   return (
@@ -54,7 +79,7 @@ export function RateSheet({ vendor, onClose, existing, context }: { vendor: Vend
       <div className="sheet-in relative max-h-[92%] w-full max-w-[430px] overflow-y-auto rounded-t-[32px] bg-cream px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3">
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" />
         {done ? (
-          <Done stars={done.stars} photo={done.photo} name={vendor.name} onClose={onClose} />
+          <Done {...done} name={vendor.name} onClose={onClose} />
         ) : (
           <>
             <div className="flex items-start justify-between gap-3">
@@ -125,7 +150,7 @@ export function RateSheet({ vendor, onClose, existing, context }: { vendor: Vend
                 </span>
               )}
               <span className="text-[14px] font-semibold">{photo ? "Looks tasty. Tap to change" : "Add your photo of the food or stall"}</span>
-              <input type="file" accept="image/*" className="sr-only" onChange={async (e) => e.target.files?.[0] && setPhoto(await shrinkPhoto(e.target.files[0]))} />
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => onPhoto(e.target.files?.[0])} />
             </label>
 
             <p className="mt-4 text-[13px] font-bold uppercase tracking-wide text-muted">Anything to flag?</p>
@@ -159,7 +184,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   );
 }
 
-function Done({ stars, photo, name, onClose }: { stars: number; photo: boolean; name: string; onClose: () => void }) {
+function Done({ stars, photo, earned, name, onClose }: { stars: number; photo: boolean; earned: number; name: string; onClose: () => void }) {
   return (
     <div className="flex flex-col items-center pb-4 pt-6 text-center">
       <div className={`thump rounded-2xl border-[5px] px-6 py-3 ${stars >= 4 ? "border-chilli text-chilli" : stars === 3 ? "border-leaf text-leaf" : "border-ink text-ink"}`}>
@@ -168,7 +193,7 @@ function Done({ stars, photo, name, onClose }: { stars: number; photo: boolean; 
       <p className="mt-7 text-[17px] font-semibold">Stamped on {name}.</p>
       <p className="mt-1 text-sm text-muted">Your rating now helps the next hungry person decide.</p>
       <div className="mt-5 flex gap-2">
-        <span className="rounded-full bg-lime px-3 py-1.5 text-[13px] font-bold text-leaf">+{10 + (photo ? 5 : 0)} Street Cred</span>
+        <span className="rounded-full bg-lime px-3 py-1.5 text-[13px] font-bold text-leaf">{earned ? `+${earned} Street Cred` : "Rating updated"}</span>
         {photo && <span className="rounded-full bg-ink px-3 py-1.5 text-[13px] font-bold text-cream">📸 Photo added</span>}
       </div>
       <button onClick={onClose} className="press mt-7 min-h-12 w-full rounded-full bg-ink font-bold text-cream">

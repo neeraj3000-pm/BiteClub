@@ -7,11 +7,12 @@ import { ArrowLeft, Bell, Bike, Camera, Clapperboard, MapPin, Navigation, QrCode
 import { logVisit, spotOpen, useDB } from "@/lib/store";
 import { askNotifyPermission } from "../NudgeWatcher";
 import { useHere } from "@/lib/here";
-import { dishChampions, distanceM, fmtHour, ranked, timeAgo, vendorStats, walkText } from "@/lib/derive";
+import { dishChampions, distanceM, fmtHour, ranked, ratingsFor, timeAgo, vendorStats, walkText } from "@/lib/derive";
 import type { Rush } from "@/lib/types";
 import { Avatar, HygieneBadge, RUSH, Stars, StatusPill, Sticker, TierBadge } from "../ui";
 import { RateSheet } from "../RateSheet";
 import { toast } from "../Toast";
+import { thumb } from "@/lib/photo";
 
 const CUE_LABEL = { covered: "🫙 Food kept covered", water: "💧 Filtered water", gloves: "🧤 Gloves", bin: "🗑️ Has a bin" } as const;
 const SEATING = { standing: "🧍 Standing only", stools: "🪑 A few stools", seating: "🍽️ Proper seating" } as const;
@@ -50,7 +51,7 @@ function Stall({ id, src, autoRate }: { id: string; src: string | null; autoRate
   }
 
   const mine = db.ratings.find((r) => r.vendorId === v.id && r.by === db.me.id);
-  const ratings = db.ratings.filter((r) => r.vendorId === v.id).sort((a, b) => b.createdAt - a.createdAt);
+  const ratings = [...ratingsFor(db, v.id)].sort((a, b) => b.createdAt - a.createdAt);
   const dist = distanceM(here, v);
   const story = v.story ? { ...v.story, person: db.people.get(v.story.by) } : null;
 
@@ -99,7 +100,7 @@ function Stall({ id, src, autoRate }: { id: string; src: string | null; autoRate
       {/* Hero */}
       <div className="relative">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={v.photo} alt={v.name} className="h-[300px] w-full object-cover" />
+        <img src={v.photo} alt={v.name} fetchPriority="high" className="h-[300px] w-full object-cover" />
         <div className="absolute inset-x-0 top-0 flex justify-between p-4 pt-[max(16px,env(safe-area-inset-top))]">
           <button onClick={() => (history.length > 1 ? router.back() : router.push("/"))} aria-label="Back" className="press flex h-11 w-11 items-center justify-center rounded-full bg-cream/95 shadow">
             <ArrowLeft size={22} />
@@ -118,7 +119,7 @@ function Stall({ id, src, autoRate }: { id: string; src: string | null; autoRate
       </div>
 
       {fromQR && (
-        <div className="mx-4 -mt-6 relative rounded-2xl bg-ink p-3 text-sm text-cream shadow-lg">
+        <div className={`relative mx-4 rounded-2xl bg-ink p-3 text-sm text-cream shadow-lg ${v.since ? "mr-28 mt-3" : "-mt-6"}`}>
           <QrCode size={16} className="mr-1.5 inline" />
           You scanned the Bite Club sticker at this stall. No app install needed. Rate it in 10 seconds.
         </div>
@@ -200,7 +201,7 @@ function Stall({ id, src, autoRate }: { id: string; src: string | null; autoRate
             <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
               {photos.map((r) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={r.id} src={r.photo} alt="" className="h-24 w-24 shrink-0 rounded-2xl object-cover ring-2 ring-paper" />
+                <img key={r.id} src={thumb(r.photo!)} alt="" loading="lazy" className="h-24 w-24 shrink-0 rounded-2xl object-cover ring-2 ring-paper" />
               ))}
             </div>
           </div>
@@ -316,7 +317,7 @@ function Stall({ id, src, autoRate }: { id: string; src: string | null; autoRate
                 </div>
                 {r.photo && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={r.photo} alt="" className="mt-2 h-28 w-28 rounded-xl object-cover" />
+                  <img src={thumb(r.photo)} alt="" loading="lazy" className="mt-2 h-28 w-28 rounded-xl object-cover" />
                 )}
                 {(dish || r.hygiene || (r.tags?.length ?? 0) > 0) && (
                   <div className="mt-2 flex flex-wrap gap-1.5 text-[12px]">
@@ -356,7 +357,7 @@ function Stall({ id, src, autoRate }: { id: string; src: string | null; autoRate
         </button>
       </div>
 
-      {rating && <RateSheet vendor={v} onClose={closeSheet} existing={mine?.stars} context={sheetContext} />}
+      {rating && <RateSheet vendor={v} onClose={closeSheet} existing={mine?.stars} context={sheetContext} atStall={fromQR} />}
     </div>
   );
 }

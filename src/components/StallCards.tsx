@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Ranked } from "@/lib/derive";
 import { walkText } from "@/lib/derive";
 import { HygieneBadge, RatingPill, StatusPill } from "./ui";
+import { thumb } from "@/lib/photo";
 
 const BLOCKS = ["bg-lime", "bg-pink", "bg-sky", "bg-turmeric", "bg-leaf-soft"];
 
@@ -34,7 +35,7 @@ export function RowCard({ r, rank, note }: { r: Ranked; rank?: number; note?: st
     <Link href={`/stall?id=${v.id}`} className="press flex items-center gap-3 rounded-[22px] bg-paper p-2.5 ring-1 ring-line">
       {rank !== undefined && <span className="display w-7 shrink-0 text-center text-[30px] text-chilli">{rank}</span>}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={v.photo} alt="" className="h-[68px] w-[68px] shrink-0 rounded-2xl object-cover" loading="lazy" />
+      <img src={thumb(v.photo)} alt="" className="h-[68px] w-[68px] shrink-0 rounded-2xl object-cover" loading="lazy" />
       <div className="min-w-0 flex-1">
         <p className="line-clamp-1 text-[15px] font-bold leading-tight">{v.name}</p>
         <p className="mt-0.5 line-clamp-1 text-[12.5px] text-muted">
@@ -56,7 +57,7 @@ export function MiniCard({ r }: { r: Ranked }) {
   return (
     <Link href={`/stall?id=${v.id}`} className="press flex w-[290px] shrink-0 items-center gap-3 rounded-[24px] bg-cream p-2.5 shadow-lg">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={v.photo} alt="" className="h-[84px] w-[84px] shrink-0 rounded-[18px] object-cover" loading="lazy" />
+      <img src={thumb(v.photo)} alt="" className="h-[84px] w-[84px] shrink-0 rounded-[18px] object-cover" loading="lazy" />
       <div className="min-w-0 flex-1">
         <p className="line-clamp-1 text-[15px] font-bold leading-tight">{v.name}</p>
         <p className="mt-0.5 line-clamp-1 text-[12.5px] text-muted">

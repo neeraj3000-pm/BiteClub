@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Bricolage_Grotesque, Noto_Sans_Kannada } from "next/font/google";
-import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import { DesktopAside } from "@/components/DesktopAside";
 import { Suspense } from "react";
@@ -10,7 +9,8 @@ import { NudgeWatcher } from "@/components/NudgeWatcher";
 
 const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton" });
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage" });
-const kannada = Noto_Sans_Kannada({ subsets: ["kannada"], weight: ["500", "700"], variable: "--font-kannada" });
+// Kannada labels are small extras, so don't make the first paint wait for that font.
+const kannada = Noto_Sans_Kannada({ subsets: ["kannada"], weight: ["500", "700"], variable: "--font-kannada", preload: false });
 
 export const metadata: Metadata = {
   title: "Bite Club: rate Bengaluru's street food",

@@ -12,6 +12,7 @@ import { SectionTitle } from "../ui";
 import { BottomNav } from "../BottomNav";
 import { toast } from "../Toast";
 import { ChilliRain } from "../ChilliRain";
+import { thumb } from "@/lib/photo";
 
 function greeting(h: number): [string, string] {
   if (h < 5) return ["Midnight egg rice", "hunters, we see you."];
@@ -170,7 +171,7 @@ export function HomeScreen() {
                 {pending.map(({ x, v }) => (
                   <div key={x.id} className="flex items-center gap-3 rounded-2xl bg-cream/10 p-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={v!.photo} alt="" className="h-12 w-12 rounded-xl object-cover" />
+                    <img src={thumb(v!.photo)} alt="" className="h-12 w-12 rounded-xl object-cover" />
                     <div className="min-w-0 flex-1">
                       <p className="line-clamp-1 text-[14px] font-bold">{v!.name}</p>
                       <p className="text-[12px] text-cream/60">{Math.max(1, Math.round((db.now - x.at) / 60000))} min ago</p>
@@ -194,7 +195,7 @@ export function HomeScreen() {
               {CATEGORIES.map((c) => (
                 <button key={c.id} onClick={() => setQ(c.label)} className="press flex w-[72px] shrink-0 flex-col items-center gap-1.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={c.photo} alt="" className="h-[68px] w-[68px] rounded-full object-cover ring-[3px] ring-chilli ring-offset-2 ring-offset-cream" />
+                  <img src={thumb(c.photo)} alt="" className="h-[68px] w-[68px] rounded-full object-cover ring-[3px] ring-chilli ring-offset-2 ring-offset-cream" />
                   <span className="text-center text-[12px] font-semibold leading-tight">{c.label}</span>
                   <span className="-mt-1 font-kn text-[10px] text-muted">{c.kn}</span>
                 </button>
@@ -245,7 +246,7 @@ export function HomeScreen() {
                     <div className="flex -space-x-3">
                       {st.vendors.slice(0, 5).map((v) => (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img key={v.id} src={v.photo} alt="" className="h-11 w-11 rounded-full object-cover ring-[3px] ring-white/80" />
+                        <img key={v.id} src={thumb(v.photo)} alt="" loading="lazy" className="h-11 w-11 rounded-full object-cover ring-[3px] ring-white/80" />
                       ))}
                     </div>
                     <p className="display mt-3 text-[24px]">{w.title}</p>
@@ -268,7 +269,7 @@ export function HomeScreen() {
                 return (
                   <Link key={l.slug} href={`/list?l=${l.slug}`} className="press relative flex h-[200px] w-[160px] shrink-0 flex-col justify-end overflow-hidden rounded-[26px] p-3" style={{ background: l.color }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={l.photo} alt="" className="absolute -right-6 -top-6 h-[130px] w-[130px] rotate-6 rounded-full object-cover ring-4 ring-white/70" />
+                    <img src={l.photo} alt="" loading="lazy" className="absolute -right-6 -top-6 h-[130px] w-[130px] rotate-6 rounded-full object-cover ring-4 ring-white/70" />
                     {l.by && <span className="relative mb-1 w-fit rounded-full bg-chilli px-2 py-0.5 text-[10px] font-bold uppercase text-white">Curated</span>}
                     <p className={`display relative text-[22px] ${dark ? "text-cream" : "text-ink"}`}>{l.title}</p>
                   </Link>

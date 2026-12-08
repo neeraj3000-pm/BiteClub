@@ -8,3 +8,8 @@ export async function shrinkPhoto(f: File, max = 640): Promise<string> {
   c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
   return c.toDataURL("image/webp", 0.7);
 }
+
+/** Small square version of a bundled photo, for avatars, circles and list rows (~6 KB vs ~40 KB). */
+export function thumb(src: string) {
+  return src.startsWith("/photos/") && !src.startsWith("/photos/sm/") ? src.replace("/photos/", "/photos/sm/") : src;
+}

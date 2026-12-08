@@ -9,6 +9,7 @@ import { ranked, timeAgo } from "@/lib/derive";
 import { RowCard } from "../StallCards";
 import { Stars } from "../ui";
 import { BottomNav } from "../BottomNav";
+import { thumb } from "@/lib/photo";
 
 const PERKS: Record<string, string> = {
   taster: "Rate anything. Every rating helps.",
@@ -124,7 +125,7 @@ export function MeScreen() {
             return (
               <Link key={r.id} href={`/stall?id=${v.id}`} className="press flex items-center gap-3 rounded-2xl bg-paper p-2.5 ring-1 ring-line">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={v.photo} alt="" className="h-12 w-12 rounded-xl object-cover" />
+                <img src={thumb(v.photo)} alt="" loading="lazy" className="h-12 w-12 rounded-xl object-cover" />
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-1 font-bold">{v.name}</p>
                   <p className="text-[12px] text-muted">{timeAgo(db.now, r.createdAt)}</p>

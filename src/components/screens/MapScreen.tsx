@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { LocateFixed } from "lucide-react";
 import { useDB } from "@/lib/store";
-import { locateMe, useHere } from "@/lib/here";
+import { OutsidePilot, locateMe, useHere } from "@/lib/here";
 import { ranked } from "@/lib/derive";
 import { MiniCard } from "../StallCards";
 import { BottomNav } from "../BottomNav";
@@ -58,10 +58,8 @@ export function MapScreen() {
     try {
       const h = await locateMe();
       setCenter({ lat: h.lat, lng: h.lng });
-      const near = all.some((r) => r.dist < 5000);
-      if (!near) toast("You're outside the pilot area. Showing the Jayanagar pilot area 🙂");
-    } catch {
-      toast("Couldn't get your location. Showing Jayanagar 3rd Block.");
+    } catch (e) {
+      toast(e instanceof OutsidePilot ? "You're outside the pilot area, so we'll keep you in Jayanagar 🙂" : "Couldn't get your location. Showing Jayanagar 3rd Block.");
     }
   }
 

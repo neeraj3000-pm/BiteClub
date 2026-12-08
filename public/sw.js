@@ -1,6 +1,6 @@
 // Bite Club service worker: makes the app installable and keeps visited pages
 // and food photos available on patchy street-side networks.
-const CACHE = "biteclub-v2";
+const CACHE = "biteclub-v3";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {

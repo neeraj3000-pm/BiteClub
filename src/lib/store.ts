@@ -192,8 +192,11 @@ export const TIERS = [
   { id: "legend", label: "Legend", min: 400 },
 ] as const;
 
+/** Street Cred for one rating: 10, plus 3 for the dish, 3 for hygiene, 5 for a photo. */
+export const RATING_POINTS = (r: Pick<Rating, "dishId" | "hygiene" | "photo">) => 10 + (r.dishId ? 3 : 0) + (r.hygiene ? 3 : 0) + (r.photo ? 5 : 0);
+
 export function points(s: Saved) {
-  const rated = s.ratings.reduce((p, r) => p + 10 + (r.dishId ? 3 : 0) + (r.hygiene ? 3 : 0) + (r.photo ? 5 : 0), 0);
+  const rated = s.ratings.reduce((p, r) => p + RATING_POINTS(r), 0);
   return rated + s.sightings.length * 5 + s.vendors.length * 25;
 }
 
