@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+/* Bite Club design tokens. The single source of truth for colour and type. */
+:root {
+  --chilli: #ff5a1f;
+  --chilli-dark: #d9430f;
+  --lime: #d7f25a;
+  --leaf: #0e4d3a;
+  --leaf-soft: #e3efe8;
+  --cream: #fff5e4;
+  --paper: #fffbf3;
+  --ink: #1b1410;
+  --muted: #6f6257;
+  --line: #ecdcc2;
+  --turmeric: #ffb400;
+  --sky: #b9e3ff;
+  --pink: #ffc2d1;
+  --ok-amber: #c98a00;
+  --skip-red: #c4321b;
+}
+
+@theme inline {
+  --color-chilli: var(--chilli);
+  --color-chilli-dark: var(--chilli-dark);
+  --color-lime: var(--lime);
+  --color-leaf: var(--leaf);
+  --color-leaf-soft: var(--leaf-soft);
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-turmeric: var(--turmeric);
+  --color-sky: var(--sky);
+  --color-pink: var(--pink);
+  --font-display: var(--font-anton);
+  --font-sans: var(--font-bricolage);
+  --font-kn: var(--font-kannada);
+}
+
+html {
+  background: var(--leaf);
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  color: var(--ink);
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+}
+
+.display {
+  font-family: var(--font-anton), Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+}
+
+/* Scrolling ticker on the home screen */
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ticker-track { animation: ticker 38s linear infinite; }
+
+/* Postage-stamp edge for hero photos */
+.stamp {
+  --r: 7px;
+  -webkit-mask: radial-gradient(var(--r) at var(--r) var(--r), #0000 97%, #000) calc(-1 * var(--r)) calc(-1 * var(--r)) / calc(2 * var(--r)) calc(2 * var(--r)) round;
+  mask: radial-gradient(var(--r) at var(--r) var(--r), #0000 97%, #000) calc(-1 * var(--r)) calc(-1 * var(--r)) / calc(2 * var(--r)) calc(2 * var(--r)) round;
+}
+
+/* The rating "stamp" that thumps onto the screen */
+@keyframes thump {
+  0% { transform: scale(2.4) rotate(-14deg); opacity: 0; }
+  55% { transform: scale(0.94) rotate(-9deg); opacity: 1; }
+  75% { transform: scale(1.04) rotate(-9deg); }
+  100% { transform: scale(1) rotate(-9deg); }
+}
+.thump { animation: thump 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+
+@keyframes rise {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.sheet-in { animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fade 0.2s ease-out both; }
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(34 197 94 / 0.55); }
+  50% { box-shadow: 0 0 0 6px rgb(34 197 94 / 0); }
+}
+.live-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
+
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(540deg); }
+}
+.chilli-rain { animation: fall linear forwards; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+.press { transition: transform 0.12s ease; }
+.press:active { transform: scale(0.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track, .thump, .sheet-in, .live-dot, .chilli-rain, .fade-in { animation: none !important; }
+}
+
+/* Leaflet: let our pins carry their own styling */
+.leaflet-container { font-family: inherit; background: #f2ead9; }
+.bc-pin { background: none; border: none; }
+.leaflet-tile-pane { filter: saturate(0.55) sepia(0.18) brightness(1.03); }
+
+.input {
+  min-height: 48px;
+  width: 100%;
+  border-radius: 16px;
+  background: var(--paper);
+  padding: 0 14px;
+  font-size: 16px; /* 16px stops iOS from zooming into the field */
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.input:focus, .input:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
