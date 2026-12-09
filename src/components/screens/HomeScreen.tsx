@@ -16,8 +16,8 @@ import { thumb } from "@/lib/photo";
 
 function greeting(h: number): [string, string] {
   if (h < 5) return ["Midnight egg rice", "hunters, we see you."];
-  if (h < 11) return ["Tiffin time,", "maga?"];
-  if (h < 16) return ["Lunch on", "the street?"];
+  if (h < 11) return ["First chai,", "then decisions."];
+  if (h < 16) return ["Oota aytha?", "Let's fix that."];
   if (h < 20) return ["Evening chaat", "o'clock."];
   return ["Late night", "cravings?"];
 }
