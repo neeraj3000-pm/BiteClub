@@ -59,6 +59,18 @@ function Recenter({ lat, lng, zoom }: { lat: number; lng: number; zoom?: number 
   return null;
 }
 
+/** Zoom so every given point is on screen (used for food walk routes). */
+function FitTo({ points }: { points: { lat: number; lng: number }[] }) {
+  const map = useMap();
+  const key = points.map((p) => `${p.lat},${p.lng}`).join("|");
+  useEffect(() => {
+    if (points.length > 1) map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng])), { padding: [40, 40], maxZoom: 17 });
+    // Re-fit only when the set of points changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, map]);
+  return null;
+}
+
 function MoveWatcher({ onMove }: { onMove: (c: { lat: number; lng: number }) => void }) {
   const map = useMapEvents({
     moveend: () => onMove(map.getCenter()),
@@ -75,6 +87,7 @@ export default function LeafletMap({
   onMove,
   you,
   route,
+  fit,
 }: {
   center: { lat: number; lng: number };
   zoom?: number;
@@ -84,6 +97,8 @@ export default function LeafletMap({
   onMove?: (c: { lat: number; lng: number }) => void;
   you?: { lat: number; lng: number };
   route?: { lat: number; lng: number }[];
+  /** Zoom to show all of these points. */
+  fit?: { lat: number; lng: number }[];
 }) {
   return (
     <MapContainer center={[center.lat, center.lng]} zoom={zoom} zoomControl={false} attributionControl className="h-full w-full">
@@ -91,6 +106,7 @@ export default function LeafletMap({
       <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' maxZoom={19} />
       <Recenter lat={center.lat} lng={center.lng} zoom={zoom} />
       {onMove && <MoveWatcher onMove={onMove} />}
+      {fit && <FitTo points={fit} />}
       {route && route.length > 1 && <Polyline positions={route.map((r) => [r.lat, r.lng])} pathOptions={{ color: "#ff5a1f", weight: 5, dashArray: "2 10", lineCap: "round" }} />}
       {you && <Marker position={[you.lat, you.lng]} icon={youIcon} interactive={false} />}
       {pins.map((p) => (

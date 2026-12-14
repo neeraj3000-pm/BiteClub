@@ -65,6 +65,7 @@ export function WalkScreen() {
           center={mid}
           zoom={16}
           route={st.vendors}
+          fit={st.vendors}
           pins={st.vendors.map((v, i) => ({ id: v.id, lat: v.lat, lng: v.lng, photo: v.photo, tone: vendorStats(db, v).status.kind, label: String(i + 1) }))}
         />
       </div>
