@@ -208,10 +208,10 @@ export function AddScreen() {
       </Field>
       <Field label="4. Their best dish and its price">
         <div className="flex gap-2">
-          <input value={dish} onChange={(e) => setDish(e.target.value)} placeholder="Masala puri" className="input flex-1" maxLength={40} />
-          <div className="input flex w-[110px] items-center gap-1">
+          <input value={dish} onChange={(e) => setDish(e.target.value)} placeholder="Masala puri" aria-label="Best dish" className="input min-w-0 flex-1" maxLength={40} />
+          <div className="input flex w-[110px] shrink-0 items-center gap-1">
             ₹
-            <input value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" placeholder="40" className="w-full bg-transparent outline-none" />
+            <input value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" placeholder="40" aria-label="Price in rupees" className="w-full bg-transparent outline-none" />
           </div>
         </div>
       </Field>

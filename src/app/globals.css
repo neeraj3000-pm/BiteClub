@@ -112,14 +112,17 @@ body {
 .bc-pin { background: none; border: none; }
 .leaflet-tile-pane { filter: saturate(0.55) sepia(0.18) brightness(1.03); }
 
-.input {
-  min-height: 48px;
-  width: 100%;
-  border-radius: 16px;
-  background: var(--paper);
-  padding: 0 14px;
-  font-size: 16px; /* 16px stops iOS from zooming into the field */
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--line);
+/* In the components layer so Tailwind classes (like a fixed width) can override it. */
+@layer components {
+  .input {
+    min-height: 48px;
+    width: 100%;
+    border-radius: 16px;
+    background: var(--paper);
+    padding: 0 14px;
+    font-size: 16px; /* 16px stops iOS from zooming into the field */
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--line);
+  }
+  .input:focus, .input:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
 }
-.input:focus, .input:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
